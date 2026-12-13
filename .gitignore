@@ -374,3 +374,6 @@ merged_results.sarif
 !.claude/skills
 !.claude/settings.json
 .cursor
+
+# HAste upload key settings (passwords): never commit
+dashboard-app/keystore.properties
