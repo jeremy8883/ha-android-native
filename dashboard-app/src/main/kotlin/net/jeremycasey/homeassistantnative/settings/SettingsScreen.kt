@@ -19,6 +19,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.timoptr.mdiicons.Mdi
+import io.github.timoptr.mdiicons.generated.Cog
+import io.github.timoptr.mdiicons.rememberImageVector
+import io.homeassistant.companion.android.common.compose.composable.HAIconButton
 import io.homeassistant.companion.android.common.compose.composable.HALoading
 import io.homeassistant.companion.android.common.compose.composable.HAPlainButton
 import io.homeassistant.companion.android.common.compose.composable.HATopBar
@@ -34,6 +38,7 @@ import net.jeremycasey.homeassistantnative.R
  * @param onAddServer opens the login for another server
  * @param onOpenServerSettings opens Home Assistant's own settings, in the companion app (or the browser)
  * @param onOpenLicenses opens the open-source licenses
+ * @param onOpenConnection opens a server's connection settings
  *
  * Upstream: none (native: the app's server settings)
  */
@@ -43,6 +48,7 @@ internal fun SettingsScreen(
     onAddServer: () -> Unit,
     onOpenServerSettings: () -> Unit,
     onOpenLicenses: () -> Unit,
+    onOpenConnection: (serverId: Int) -> Unit,
 ) {
     val servers: ServersViewModel = hiltViewModel()
     val items by servers.items.collectAsStateWithLifecycle()
@@ -59,6 +65,11 @@ internal fun SettingsScreen(
             } else {
                 list.forEach { server ->
                     ServerRow(server, onClick = { servers.onActivate(server.id) }) {
+                        HAIconButton(
+                            Mdi.Cog.rememberImageVector(),
+                            { onOpenConnection(server.id) },
+                            contentDescription = stringResource(R.string.settings_connection, server.name),
+                        )
                         HAPlainButton(stringResource(R.string.settings_log_out), { loggingOut = server.id })
                     }
                 }
@@ -98,7 +109,7 @@ internal fun SettingsScreen(
  * Upstream: none (native: the app's server settings)
  */
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(
         text,
         style = HATextStyle.BodyMedium.copy(textAlign = TextAlign.Start),

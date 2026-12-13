@@ -124,8 +124,13 @@ controls, Wear OS, Android Auto, NFC tags, and voice Assist from the phone.
 ### Sign-in and servers
 
 - Client certificates (mTLS) (planned).
-- Home and away addresses: a local address used on your home Wi-Fi and an outside one elsewhere, and editing a
-  server's name and addresses after adding it (planned). For now a server has one address.
+- Editing a server's name after adding it (planned).
+
+Each server has a home address, used on your home network, and another used elsewhere, or Home Assistant Cloud, as in
+the companion app (Settings > the server's cog). At sign-in Haste fills them in from the server's own network settings
+and Home Assistant Cloud, and asks which network is home when they differ. Telling home Wi-Fi apart needs location
+access, as Android treats Wi-Fi names as location; Haste asks for it only while open (the companion app also asks
+for background location), and only when you add a home Wi-Fi network.
 
 Haste signs in as its own client, `https://jeremy8883.github.io/haste/` (a page in the
 [jeremy8883/haste](https://github.com/jeremy8883/haste) repository): that's the name Home Assistant shows on its

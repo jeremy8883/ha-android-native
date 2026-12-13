@@ -12,10 +12,20 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import net.jeremycasey.homeassistantnative.settings.connection.HomeNetworkPrompt
 
 /** Whether the app is logged in to a server, and where its pages are on the web. */
 @HiltViewModel
-internal class AppViewModel @Inject constructor(private val serverManager: ServerManager) : ViewModel() {
+internal class AppViewModel @Inject constructor(
+    private val serverManager: ServerManager,
+    private val homeNetwork: HomeNetworkPrompt,
+) : ViewModel() {
+
+    /** A server just signed in to whose home network to ask about, if any. */
+    val homeNetworkPrompt: StateFlow<Int?> = homeNetwork.serverId
+
+    /** The question about the home network was shown. */
+    fun onHomeNetworkPromptShown() = homeNetwork.consume()
 
     /** Whether a server is logged in to (has a session); `null` until the servers are read. */
     val hasServer: StateFlow<Boolean?> = serverManager.serversFlow

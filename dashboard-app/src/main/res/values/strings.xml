@@ -42,4 +42,16 @@
     <string name="about_unofficial">An unofficial app, not made, endorsed or supported by Home Assistant, Nabu Casa or the Open Home Foundation. It\'s built from the Home Assistant companion app and frontend, under their Apache 2.0 license.</string>
     <string name="about_source_code">Source code</string>
     <string name="about_licenses">Open-source licenses</string>
+    <string name="settings_connection">Connection settings for %1$s</string>
+    <string name="connection_main_summary">Used away from home.</string>
+    <string name="connection_cloud_summary">Away from home, Haste connects through Home Assistant Cloud.</string>
+    <string name="connection_internal_summary">Used on your home network. Leave it empty to always use the Home Assistant URL.</string>
+    <string name="connection_home_network_intro">Tell Haste when you\'re on your home network, by Wi-Fi, ethernet or VPN, so it uses the internal connection URL there.</string>
+    <string name="connection_internal_placeholder">http://homeassistant.local:8123</string>
+    <string name="connection_home_network_needs_internal">Add an internal connection URL first: the home network decides when it\'s used.</string>
+    <string name="wifi_permission_needed">To recognise your home Wi-Fi, Haste needs location access, as Android treats Wi-Fi names as location. It\'s only used while Haste is open, to tell when you\'re home, and never leaves your phone.</string>
+    <string name="wifi_location_off">Turn on location to let Haste read your Wi-Fi network\'s name.</string>
+    <string name="wifi_turn_on_location">Turn on location</string>
+    <string name="home_network_addresses">At home Haste connects to %1$s, elsewhere to %2$s.</string>
+    <string name="home_network_wifi_unknown">You\'re not on Wi-Fi now. Enter your home network\'s name, or set it later in Settings.</string>
 </resources>

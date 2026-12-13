@@ -8,6 +8,9 @@ import io.homeassistant.companion.android.dashboard.data.flatMap
 import io.homeassistant.companion.android.database.server.TemporaryServer
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
+import net.jeremycasey.homeassistantnative.settings.connection.HomeNetworkPrompt
+import net.jeremycasey.homeassistantnative.settings.connection.ServerAddressesSource
+import net.jeremycasey.homeassistantnative.settings.connection.prefillConnection
 import okhttp3.HttpUrl
 import timber.log.Timber
 
@@ -20,10 +23,16 @@ import timber.log.Timber
 class AddServer @Inject constructor(
     private val registration: ServerRegistrationRepository,
     private val serverManager: ServerManager,
+    private val addresses: ServerAddressesSource,
+    private val homeNetworkPrompt: HomeNetworkPrompt,
 ) {
     /** @return the new server's id, or why it couldn't be added */
     suspend operator fun invoke(server: HttpUrl, code: String): Fetched<Int> =
-        exchange(server, code).flatMap { temporary -> store(serverManager.addServer(temporary)) }
+        exchange(server, code).flatMap { temporary ->
+            store(serverManager.addServer(temporary)).also { added ->
+                if (added is Fetched.Success) prefillAddresses(added.value, server)
+            }
+        }
 
     /** The login code exchanged for the session's tokens, as a server to add. */
     private suspend fun exchange(server: HttpUrl, code: String): Fetched<TemporaryServer> = try {
@@ -56,6 +65,21 @@ class AddServer @Inject constructor(
         }
         serverManager.activateServer(serverId)
         return Fetched.Success(serverId)
+    }
+
+    /**
+     * Fill in the server's other addresses from those it knows for itself ([prefillConnection]), and ask about the
+     * home network when a home address was added. When they can't be read, the server keeps the address signed in at.
+     */
+    private suspend fun prefillAddresses(serverId: Int, signedInAt: HttpUrl) {
+        val known = addresses.read(serverId) as? Fetched.Success ?: run {
+            Timber.w("Couldn't read the server's own addresses, keeping the one signed in at")
+            return
+        }
+        val server = serverManager.getServer(serverId) ?: return
+        val prefilled = prefillConnection(server.connection, signedInAt, known.value)
+        serverManager.updateServer(server.copy(connection = prefilled.connection))
+        if (prefilled.asksHomeNetwork) homeNetworkPrompt.request(serverId)
     }
 
     private suspend fun forget(serverId: Int) {

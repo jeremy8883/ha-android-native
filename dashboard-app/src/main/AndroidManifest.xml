@@ -5,6 +5,9 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Server discovery on the local network -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <!-- Reading the Wi-Fi's name, to tell when the phone is home; only asked for when adding a home network -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
 
     <application

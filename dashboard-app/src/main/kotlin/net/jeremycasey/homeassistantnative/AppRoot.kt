@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -31,6 +33,10 @@ import net.jeremycasey.homeassistantnative.login.LoginScreen
 import net.jeremycasey.homeassistantnative.settings.AccountSheet
 import net.jeremycasey.homeassistantnative.settings.LicensesScreen
 import net.jeremycasey.homeassistantnative.settings.SettingsScreen
+import net.jeremycasey.homeassistantnative.settings.connection.ConnectionRoute
+import net.jeremycasey.homeassistantnative.settings.connection.ConnectionSettingsScreen
+import net.jeremycasey.homeassistantnative.settings.connection.HomeNetworkRoute
+import net.jeremycasey.homeassistantnative.settings.connection.HomeNetworkScreen
 import timber.log.Timber
 
 @Serializable
@@ -76,6 +82,7 @@ internal fun AppRoot() {
 private fun LoggedIn(viewModel: AppViewModel) {
     val navController = rememberNavController()
     val openWeb = rememberOpenWeb(viewModel)
+    HomeNetworkQuestion(viewModel, navController)
     NavHost(navController = navController, startDestination = DashboardRoute) {
         composable<DashboardRoute> {
             Dashboard(openWeb, onOpenSettings = { navController.navigate(SettingsRoute) })
@@ -86,7 +93,14 @@ private fun LoggedIn(viewModel: AppViewModel) {
                 onAddServer = { navController.navigate(AddServerRoute) },
                 onOpenServerSettings = { openWeb(CONFIG_PATH) },
                 onOpenLicenses = { navController.navigate(LicensesRoute) },
+                onOpenConnection = { serverId -> navController.navigate(ConnectionRoute(serverId)) },
             )
+        }
+        composable<ConnectionRoute> {
+            ConnectionSettingsScreen(onBack = { navController.popBackStack() })
+        }
+        composable<HomeNetworkRoute> {
+            HomeNetworkScreen(onDone = { navController.popBackStack() })
         }
         composable<LicensesRoute> {
             LicensesScreen(onBack = { navController.popBackStack() })
@@ -96,6 +110,22 @@ private fun LoggedIn(viewModel: AppViewModel) {
                 onLoggedIn = { navController.popBackStack(DashboardRoute, inclusive = false) },
                 onClose = { navController.popBackStack() },
             )
+        }
+    }
+}
+
+/**
+ * Asks about a server's home network once signed in to it, when [AppViewModel.homeNetworkPrompt] says to.
+ *
+ * Upstream: none (native: the companion app's onboarding step `SetHomeNetworkScreen`)
+ */
+@Composable
+private fun HomeNetworkQuestion(viewModel: AppViewModel, navController: NavController) {
+    val serverId by viewModel.homeNetworkPrompt.collectAsStateWithLifecycle()
+    LaunchedEffect(serverId) {
+        serverId?.let {
+            viewModel.onHomeNetworkPromptShown()
+            navController.navigate(HomeNetworkRoute(it))
         }
     }
 }
