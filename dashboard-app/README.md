@@ -127,5 +127,10 @@ controls, Wear OS, Android Auto, NFC tags, and voice Assist from the phone.
 - Home and away addresses: a local address used on your home Wi-Fi and an outside one elsewhere, and editing a
   server's name and addresses after adding it (planned). For now a server has one address.
 
+Haste signs in as its own client, `https://jeremy8883.github.io/haste/` (a page in the
+[jeremy8883/haste](https://github.com/jeremy8883/haste) repository): that's the name Home Assistant shows on its
+sign-in page and in your profile's list of signed-in apps. Never change it: Home Assistant refreshes a session only for
+the client it was issued to.
+
 Servers behind a sign-in page of their own (Cloudflare Access, Authelia and similar) are supported: the app opens
 the server's sign-in page when it finds one, and "Sign in with the browser" opens it on any server.

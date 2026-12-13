@@ -12,11 +12,11 @@ import org.junit.jupiter.params.provider.CsvSource
 class WebSignInTest {
 
     @Test
-    fun `Given a server when opening its sign-in page then it asks for a code for the companion app's client`() {
+    fun `Given a server when opening its sign-in page then it asks for a code for Haste's client`() {
         val url = authorizeUrl("https://home.example.com:8123/lovelace/0?edit=1".toHttpUrl())
 
         assertEquals(
-            "https://home.example.com:8123/auth/authorize?response_type=code&client_id=https%3A%2F%2Fhome-assistant.io%2Fandroid&redirect_uri=homeassistant%3A%2F%2Fauth-callback",
+            "https://home.example.com:8123/auth/authorize?response_type=code&client_id=https%3A%2F%2Fjeremy8883.github.io%2Fhaste%2F&redirect_uri=https%3A%2F%2Fjeremy8883.github.io%2Fhaste%2Fauth-callback",
             url.toString(),
         )
     }
@@ -25,20 +25,23 @@ class WebSignInTest {
     fun `Given the sign-in's end when reading it then it has the code, decoded`() {
         assertEquals(
             SignInCallback.Code("abc/123+=="),
-            signInCallback("homeassistant://auth-callback?code=abc%2F123%2B%3D%3D&state=x"),
+            signInCallback("https://jeremy8883.github.io/haste/auth-callback?code=abc%2F123%2B%3D%3D&state=x"),
         )
     }
 
     @Test
     fun `Given the sign-in's end without a code when reading it then it didn't finish`() {
-        assertEquals(SignInCallback.NoCode, signInCallback("homeassistant://auth-callback?error=access_denied"))
-        assertEquals(SignInCallback.NoCode, signInCallback("homeassistant://auth-callback?code="))
+        assertEquals(SignInCallback.NoCode, signInCallback("https://jeremy8883.github.io/haste/auth-callback?error=access_denied"))
+        assertEquals(SignInCallback.NoCode, signInCallback("https://jeremy8883.github.io/haste/auth-callback/?code="))
     }
 
     @Test
     fun `Given another address when reading it as the sign-in's end then it isn't`() {
         assertNull(signInCallback("https://home.example.com/auth/authorize?code=abc"))
         assertNull(signInCallback("homeassistant://navigate/lovelace?code=abc"))
+        // The companion app's callback, and the client's own page
+        assertNull(signInCallback("homeassistant://auth-callback?code=abc"))
+        assertNull(signInCallback("https://jeremy8883.github.io/haste/?code=abc"))
         assertNull(signInCallback("not a url"))
     }
 

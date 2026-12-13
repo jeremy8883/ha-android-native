@@ -49,7 +49,10 @@ internal fun signInCallback(url: String): SignInCallback? {
         null
     }
     val expected = URI(LoginFlowApi.REDIRECT_URI)
-    val isCallback = uri != null && uri.scheme.equals(expected.scheme, ignoreCase = true) && uri.host == expected.host
+    val isCallback = uri != null &&
+        uri.scheme.equals(expected.scheme, ignoreCase = true) &&
+        uri.host.equals(expected.host, ignoreCase = true) &&
+        uri.path?.trimEnd('/') == expected.path
     return if (isCallback) {
         uri.rawQuery.orEmpty().split('&')
             .firstOrNull { it.substringBefore('=') == CODE_PARAM }

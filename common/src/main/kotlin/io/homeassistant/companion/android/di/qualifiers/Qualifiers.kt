@@ -94,3 +94,13 @@ annotation class IsAutomotive
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class WebViewCookies
+
+/**
+ * Qualifier for an optional [String] dependency: the OAuth `client_id` the app signs in, exchanges codes and refreshes
+ * tokens as. When unbound it is the companion app's, `AuthenticationService.CLIENT_ID`. An app of its own binds its
+ * own, as Home Assistant only refreshes a token for the client it was issued to.
+ */
+// UPSTREAM-DIFF: upstream always uses AuthenticationService.CLIENT_ID; the dashboard app binds its own client.
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class AuthClientId

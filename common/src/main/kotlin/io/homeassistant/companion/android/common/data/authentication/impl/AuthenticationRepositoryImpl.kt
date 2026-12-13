@@ -21,6 +21,8 @@ class AuthenticationRepositoryImpl internal constructor(
     private val serverId: Int,
     private val localStorage: LocalStorage,
     private val installId: String,
+    // UPSTREAM-DIFF: upstream always refreshes tokens as AuthenticationService.CLIENT_ID
+    private val clientId: String = AuthenticationService.CLIENT_ID,
 ) : AuthenticationRepository {
 
     companion object {
@@ -122,7 +124,7 @@ class AuthenticationRepositoryImpl internal constructor(
             baseUrl.newBuilder().addPathSegments(SEGMENT_AUTH_TOKEN).build(),
             AuthenticationService.GRANT_TYPE_REFRESH,
             refreshToken,
-            AuthenticationService.CLIENT_ID,
+            clientId,
         ).let {
             if (it.isSuccessful) {
                 val refreshedToken = it.body() ?: throw AuthorizationException()

@@ -5,7 +5,9 @@ import io.homeassistant.companion.android.common.data.authentication.impl.Authen
 import io.homeassistant.companion.android.common.util.di.SuspendProvider
 import io.homeassistant.companion.android.database.server.ServerSessionInfo
 import io.homeassistant.companion.android.database.server.TemporaryServer
+import io.homeassistant.companion.android.di.qualifiers.AuthClientId
 import io.homeassistant.companion.android.di.qualifiers.NamedInstallId
+import java.util.Optional
 import javax.inject.Inject
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import timber.log.Timber
@@ -17,6 +19,8 @@ import timber.log.Timber
 class ServerRegistrationRepository @Inject constructor(
     private val authenticationServiceProvider: SuspendProvider<AuthenticationService>,
     @param:NamedInstallId private val installIdProvider: SuspendProvider<String>,
+    // UPSTREAM-DIFF: upstream always exchanges codes as AuthenticationService.CLIENT_ID
+    @param:AuthClientId private val clientId: Optional<String> = Optional.empty(),
 ) {
 
     /**
@@ -39,7 +43,7 @@ class ServerRegistrationRepository @Inject constructor(
                 httpUrl.newBuilder().addPathSegments(SEGMENT_AUTH_TOKEN).build(),
                 AuthenticationService.GRANT_TYPE_CODE,
                 authorizationCode,
-                AuthenticationService.CLIENT_ID,
+                clientId.orElse(AuthenticationService.CLIENT_ID),
             ).let {
                 if (it.refreshToken == null) {
                     Timber.e("Missing refresh token in the retrieved token")

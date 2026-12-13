@@ -131,9 +131,18 @@ class LoginFlowApi @VisibleForTesting internal constructor(
     }
 
     internal companion object {
-        /** The companion app's client (`AuthenticationService.CLIENT_ID`), which the token exchange uses too. */
-        const val CLIENT_ID = "https://home-assistant.io/android"
-        const val REDIRECT_URI = "homeassistant://auth-callback"
+        /**
+         * Haste's own client, a page on GitHub Pages (repository jeremy8883/haste), bound as `@AuthClientId` so the
+         * token exchange and refreshes use it too. Home Assistant shows it on the sign-in page and in the user's list
+         * of signed-in apps. Never change it: tokens only refresh for the client they were issued to.
+         */
+        const val CLIENT_ID = "https://jeremy8883.github.io/haste/"
+
+        /**
+         * Where the sign-in returns, caught by the app before it loads. On the client's own host, so Home Assistant
+         * accepts it without fetching the client's page, and signing in works on a server without internet access.
+         */
+        const val REDIRECT_URI = "https://jeremy8883.github.io/haste/auth-callback"
         const val PROVIDERS_PATH = "auth/providers"
         val SUCCESS = 200..299
         const val LOGIN_FLOW_PATH = "auth/login_flow"

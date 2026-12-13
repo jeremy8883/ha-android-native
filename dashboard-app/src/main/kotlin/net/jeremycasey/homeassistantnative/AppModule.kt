@@ -11,10 +11,12 @@ import io.homeassistant.companion.android.common.util.AppVersion
 import io.homeassistant.companion.android.common.util.MessagingToken
 import io.homeassistant.companion.android.common.util.MessagingTokenProvider
 import io.homeassistant.companion.android.di.OkHttpConfigurator
+import io.homeassistant.companion.android.di.qualifiers.AuthClientId
 import io.homeassistant.companion.android.di.qualifiers.LocationTrackingSupport
 import io.homeassistant.companion.android.di.qualifiers.WebViewCookies
 import javax.inject.Singleton
 import kotlin.time.Clock
+import net.jeremycasey.homeassistantnative.login.LoginFlowApi
 import net.jeremycasey.homeassistantnative.login.SignInPageCookies
 import okhttp3.OkHttpClient
 
@@ -51,6 +53,11 @@ object AppModule {
     @Singleton
     @WebViewCookies
     fun providesWebViewCookies(): Boolean = WEBVIEW_COOKIES
+
+    /** Haste signs in as its own client, not the companion app's, and refreshes its tokens as it. */
+    @Provides
+    @AuthClientId
+    fun providesAuthClientId(): String = LoginFlowApi.CLIENT_ID
 
     /** The cookies of a sign-in page in front of the server, sent with every request once one was used. */
     @Provides

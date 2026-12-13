@@ -270,9 +270,12 @@ Not started; the user is deciding. The proposal:
 - [x] Version mirrors the ported Home Assistant release: `2026.7.4-1`, code `202607041`
 - [x] License and attribution: `NOTICE`, Settings > About (unofficial notice, source code, open-source licenses)
 - [x] Root README: upstream's unchanged, with a fork banner linking to `dashboard-app/README.md`
-- [ ] Sign in as the app's own client, not the companion app's (`LoginFlowApi.CLIENT_ID` is
-  `https://home-assistant.io/android`, redirect `homeassistant://auth-callback`): a hosted client page listing a
-  Haste redirect
+- [x] Sign in as the app's own client (2026-12-13): `https://jeremy8883.github.io/haste/` (GitHub Pages, repo
+  `jeremy8883/haste`), returning to `…/haste/auth-callback` on the same host, so Home Assistant never fetches the page
+  and signing in works on servers without internet. `:common` takes it as an optional `@AuthClientId` binding for the
+  code exchange and token refreshes (Home Assistant refreshes a token only for its own client); unbound, the
+  companion app's. Verified on the test server: native and web sign-in, and a refresh (the companion app's id is
+  refused for Haste's token)
 - [ ] Play Console: privacy policy URL, Data safety form, content rating, store listing and screenshots (from the test
   server), closed testing (new personal accounts need 12 testers for 14 days)
 - [ ] Home and away addresses (see above), or document the single address in the listing

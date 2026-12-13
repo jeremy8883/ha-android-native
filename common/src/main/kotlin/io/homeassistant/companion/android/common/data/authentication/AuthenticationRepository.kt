@@ -5,8 +5,10 @@ import io.homeassistant.companion.android.common.data.authentication.impl.Authen
 import io.homeassistant.companion.android.common.data.authentication.impl.AuthenticationService
 import io.homeassistant.companion.android.common.data.servers.ServerManager
 import io.homeassistant.companion.android.common.util.di.SuspendProvider
+import io.homeassistant.companion.android.di.qualifiers.AuthClientId
 import io.homeassistant.companion.android.di.qualifiers.NamedInstallId
 import io.homeassistant.companion.android.di.qualifiers.NamedSessionStorage
+import java.util.Optional
 import javax.inject.Inject
 import javax.inject.Provider
 
@@ -37,6 +39,8 @@ internal class AuthenticationRepositoryFactory @Inject constructor(
     private val serverManagerProvider: Provider<ServerManager>,
     @NamedSessionStorage private val localStorage: LocalStorage,
     @NamedInstallId private val installIdProvider: SuspendProvider<String>,
+    // UPSTREAM-DIFF: upstream always refreshes tokens as AuthenticationService.CLIENT_ID
+    @AuthClientId private val clientId: Optional<String>,
 ) {
     suspend fun create(serverId: Int): AuthenticationRepositoryImpl {
         return AuthenticationRepositoryImpl(
@@ -45,6 +49,7 @@ internal class AuthenticationRepositoryFactory @Inject constructor(
             serverId = serverId,
             localStorage = localStorage,
             installId = installIdProvider(),
+            clientId = clientId.orElse(AuthenticationService.CLIENT_ID),
         )
     }
 }

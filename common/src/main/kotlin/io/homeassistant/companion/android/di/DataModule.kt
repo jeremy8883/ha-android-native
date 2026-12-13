@@ -34,6 +34,7 @@ import io.homeassistant.companion.android.common.util.di.SuspendProvider
 import io.homeassistant.companion.android.common.util.getSharedPreferencesSuspend
 import io.homeassistant.companion.android.common.util.tts.AndroidTextToSpeechEngine
 import io.homeassistant.companion.android.common.util.tts.TextToSpeechClient
+import io.homeassistant.companion.android.di.qualifiers.AuthClientId
 import io.homeassistant.companion.android.di.qualifiers.NamedDeviceId
 import io.homeassistant.companion.android.di.qualifiers.NamedInstallId
 import io.homeassistant.companion.android.di.qualifiers.NamedIntegrationStorage
@@ -192,6 +193,10 @@ internal abstract class DataModule {
     @BindsOptionalOf
     @WebViewCookies
     abstract fun optionalWebViewCookies(): Boolean
+
+    @BindsOptionalOf
+    @AuthClientId
+    abstract fun optionalAuthClientId(): String
 }
 
 interface OkHttpConfigurator : (OkHttpClient.Builder) -> Unit
