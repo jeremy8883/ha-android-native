@@ -1,0 +1,9 @@
+{
+  "uniqueId": "io.homeassistant:frontend",
+  "artifactVersion": "20260624.6",
+  "name": "Home Assistant frontend",
+  "description": "HAste's dashboards, cards and dialogs are ported to Kotlin from the Home Assistant frontend. Modified for HAste.",
+  "website": "https://github.com/home-assistant/frontend",
+  "developers": [{ "name": "The Home Assistant Authors", "organisationUrl": "https://www.home-assistant.io" }],
+  "licenses": ["Apache-2.0"]
+}

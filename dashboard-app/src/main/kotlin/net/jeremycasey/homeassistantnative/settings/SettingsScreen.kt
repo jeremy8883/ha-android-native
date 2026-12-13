@@ -28,16 +28,22 @@ import io.homeassistant.companion.android.common.compose.theme.LocalHAColorSchem
 import net.jeremycasey.homeassistantnative.R
 
 /**
- * The app's settings: the servers it's logged in to (to switch to, log out of, or add another), and whether
- * keyboard shortcuts are on.
+ * The app's settings: the servers it's logged in to (to switch to, log out of, or add another), whether keyboard
+ * shortcuts are on, and about the app.
  *
  * @param onAddServer opens the login for another server
  * @param onOpenServerSettings opens Home Assistant's own settings, in the companion app (or the browser)
+ * @param onOpenLicenses opens the open-source licenses
  *
  * Upstream: none (native: the app's server settings)
  */
 @Composable
-internal fun SettingsScreen(onBack: () -> Unit, onAddServer: () -> Unit, onOpenServerSettings: () -> Unit) {
+internal fun SettingsScreen(
+    onBack: () -> Unit,
+    onAddServer: () -> Unit,
+    onOpenServerSettings: () -> Unit,
+    onOpenLicenses: () -> Unit,
+) {
     val servers: ServersViewModel = hiltViewModel()
     val items by servers.items.collectAsStateWithLifecycle()
     var loggingOut by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -70,6 +76,8 @@ internal fun SettingsScreen(onBack: () -> Unit, onAddServer: () -> Unit, onOpenS
                 onOpenServerSettings,
                 Modifier.padding(horizontal = HADimens.SPACE2),
             )
+            SectionTitle(stringResource(R.string.settings_about))
+            AboutSection(onOpenLicenses)
         }
     }
     loggingOut?.let { serverId ->

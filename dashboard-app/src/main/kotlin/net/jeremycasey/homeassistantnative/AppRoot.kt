@@ -29,6 +29,7 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import net.jeremycasey.homeassistantnative.login.LoginScreen
 import net.jeremycasey.homeassistantnative.settings.AccountSheet
+import net.jeremycasey.homeassistantnative.settings.LicensesScreen
 import net.jeremycasey.homeassistantnative.settings.SettingsScreen
 import timber.log.Timber
 
@@ -37,6 +38,9 @@ private data object DashboardRoute
 
 @Serializable
 private data object SettingsRoute
+
+@Serializable
+private data object LicensesRoute
 
 @Serializable
 private data object AddServerRoute
@@ -81,7 +85,11 @@ private fun LoggedIn(viewModel: AppViewModel) {
                 onBack = { navController.popBackStack() },
                 onAddServer = { navController.navigate(AddServerRoute) },
                 onOpenServerSettings = { openWeb(CONFIG_PATH) },
+                onOpenLicenses = { navController.navigate(LicensesRoute) },
             )
+        }
+        composable<LicensesRoute> {
+            LicensesScreen(onBack = { navController.popBackStack() })
         }
         composable<AddServerRoute> {
             LoginScreen(

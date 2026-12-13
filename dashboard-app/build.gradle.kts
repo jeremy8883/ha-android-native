@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.homeassistant.android.common)
     alias(libs.plugins.homeassistant.android.compose)
+    alias(libs.plugins.aboutlibraries)
 }
 
 // The app's version mirrors the Home Assistant release whose frontend it ports (see progress.md, "Upstream versions
@@ -68,6 +69,14 @@ android {
     }
 }
 
+// The licenses screen lists the dependencies, plus the Home Assistant projects the app is built from and ports
+// (licenses/libraries/*.json), which aren't dependencies Gradle can see.
+aboutLibraries {
+    collect {
+        configPath = file("licenses")
+    }
+}
+
 dependencies {
     implementation(project(":common"))
     implementation(project(":dashboard"))
@@ -79,4 +88,5 @@ dependencies {
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.coil.compose)
     implementation(libs.coil.okhttp)
+    implementation(libs.aboutlibraries.compose.m3)
 }

@@ -37,4 +37,9 @@
     <string name="login_web_untrusted">The server\'s certificate isn\'t trusted, so the sign-in page wasn\'t opened.</string>
     <string name="login_web_not_finished">Signing in didn\'t finish.</string>
     <string name="login_web_retry">Try again</string>
+    <string name="settings_about">About</string>
+    <string name="about_version">HAste %1$s</string>
+    <string name="about_unofficial">An unofficial app, not made, endorsed or supported by Home Assistant, Nabu Casa or the Open Home Foundation. It\'s built from the Home Assistant companion app and frontend, under their Apache 2.0 license.</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_licenses">Open-source licenses</string>
 </resources>
