@@ -15,8 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -42,15 +40,18 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.homeassistant.companion.android.common.compose.theme.LocalHAColorScheme
+import io.homeassistant.companion.android.dashboard.action.HeldInput
 import io.homeassistant.companion.android.dashboard.moreinfo.SliderMode
 import io.homeassistant.companion.android.dashboard.ui.theme.Css
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /**
  * Port of `ha-control-slider` (frontend@20260624.6 src/components/ha-control-slider.ts): a thick rounded bar,
  * filled from the start (the bottom, when [vertical]) up to the value, or a cursor at the value. Dragging and
  * tapping set it at the finger; [onMoved] follows a drag (with `null` when it ends) and [onChanged] gets the value
- * it settles on. It shows the value it was set to until [value] changes.
+ * it settles on. While dragging it ignores [value]; after, it shows the value it was set to until the server answers
+ * (see [HeldInput]).
  *
  * Upstream: `ha-control-slider` (src/components/ha-control-slider.ts)
  */
@@ -71,10 +72,11 @@ internal fun ControlSlider(
     showHandle: Boolean = false,
     enabled: Boolean = true,
 ) {
-    var dragging by remember { mutableStateOf(false) }
-    // What the user set, until the server reports a new value
-    var local by remember(value) { mutableStateOf<Double?>(null) }
-    val shown = local ?: value
+    // UPSTREAM-DIFF: upstream's slider takes every new value, even mid-drag; the finger's value wins here, then
+    // the value sent until the server answers
+    var hold by rememberHeldInput(value) { a, b -> abs(a - b) <= step }
+    val dragging = hold.dragging
+    val shown = hold.shown(value)
     val fraction = shown?.let { ((it - range.start) / (range.endInclusive - range.start)).toFloat().coerceIn(0f, 1f) }
     val animated by animateFloatAsState(
         targetValue = fraction ?: 0f,
@@ -85,20 +87,20 @@ internal fun ControlSlider(
     val changed by rememberUpdatedState(onChanged)
     val moved by rememberUpdatedState(onMoved)
     val set: (Double) -> Unit = { v ->
-        stepped(v).also { local = it }.let(changed)
+        stepped(v).also { hold = hold.set(it) }.let(changed)
     }
     // The gestures outlive this composition: they call the latest callbacks
     val input by rememberUpdatedState(
         SliderCallbacks(
             onMove = { v ->
-                dragging = true
-                local = v
+                hold = hold.moved(v)
                 moved(stepped(v))
             },
             onEnd = {
-                dragging = false
+                val last = hold.dragged
+                hold = hold.cancelled()
                 moved(null)
-                local?.let(set)
+                last?.let(set)
             },
             onTap = set,
         ),

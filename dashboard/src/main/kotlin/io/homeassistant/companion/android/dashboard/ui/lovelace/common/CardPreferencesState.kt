@@ -12,6 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.homeassistant.companion.android.dashboard.data.CardPreferences
+import io.homeassistant.companion.android.dashboard.ui.components.LocalActionFailures
 import io.homeassistant.companion.android.dashboard.ui.components.LocalBrandsToken
 import io.homeassistant.companion.android.dashboard.ui.components.LocalServerUrl
 import io.homeassistant.companion.android.dashboard.ui.theme.Css
@@ -26,17 +27,19 @@ import kotlinx.coroutines.launch
 internal class CardPreferenceValues(val values: Map<String, String>, val set: (String, String) -> Unit)
 
 /**
- * Gives [content]'s cards the server's URL ([serverUrl], for its pictures), the brands API's token, the card
+ * Gives [content]'s cards the server's URL ([serverUrl], for its pictures), how many actions failed
+ * ([actionFailures], see [LocalActionFailures]), the brands API's token, the card
  * choices kept on the device, and the frontend's body text size for text without its own style.
  *
  * Upstream: none (native: hands the cards what the frontend reads from `hass` and local storage)
  */
 @Composable
-internal fun ProvideCardLocals(serverUrl: String?, content: @Composable () -> Unit) {
+internal fun ProvideCardLocals(serverUrl: String?, actionFailures: Int, content: @Composable () -> Unit) {
     val brands = hiltViewModel<BrandsTokenViewModel>()
     val brandsToken by brands.token.collectAsStateWithLifecycle()
     CompositionLocalProvider(
         LocalServerUrl provides serverUrl,
+        LocalActionFailures provides actionFailures,
         LocalBrandsToken provides brandsToken,
         LocalCardPreferences provides rememberCardPreferences(),
         LocalTextStyle provides

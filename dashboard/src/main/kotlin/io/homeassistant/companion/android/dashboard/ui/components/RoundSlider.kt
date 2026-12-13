@@ -5,8 +5,6 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -19,6 +17,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -45,7 +44,8 @@ internal fun RoundSlider(
     onChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var dragged by remember { mutableStateOf<Int?>(null) }
+    // Held until the server answers, as upstream's slider keeps its value until the light's changes
+    var hold by rememberHeldInput<Int>(value) { a, b -> abs(a - b) <= 1 }
     val changing by rememberUpdatedState(onChanging)
     val changed by rememberUpdatedState(onChanged)
     val range = min..max
@@ -60,7 +60,7 @@ internal fun RoundSlider(
                 var position = down.position
                 do {
                     geometry.valueAt(position, range)?.let {
-                        dragged = it
+                        hold = hold.moved(it)
                         changing(it)
                     }
                     val event = awaitPointerEvent()
@@ -68,8 +68,9 @@ internal fun RoundSlider(
                     change.consume()
                     position = change.position
                 } while (change.pressed)
-                dragged?.let(changed)
-                dragged = null
+                val last = hold.dragged
+                hold = hold.released()
+                last?.let(changed)
             }
         }
     } else {
@@ -77,11 +78,11 @@ internal fun RoundSlider(
     }
     Canvas(modifier.then(input)) {
         val geometry = ArcGeometry(size, HANDLE.toPx())
-        val shown = dragged ?: value
+        val shown = hold.shown(value) ?: value
         val fraction = ((shown - min).toFloat() / (max - min).coerceAtLeast(1)).coerceIn(0f, 1f)
         drawArc(geometry, START_ANGLE, ARC_LENGTH, track, PATH.toPx())
         drawArc(geometry, START_ANGLE, ARC_LENGTH * fraction, bar, PATH.toPx())
-        val handleSize = (if (dragged != null) HANDLE * HANDLE_ZOOM else HANDLE).toPx()
+        val handleSize = (if (hold.dragging) HANDLE * HANDLE_ZOOM else HANDLE).toPx()
         drawCircle(bar, radius = handleSize, center = geometry.point(START_ANGLE + ARC_LENGTH * fraction))
     }
 }

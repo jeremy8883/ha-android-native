@@ -17,6 +17,7 @@ import timber.log.Timber
  *
  * @param localize the frontend strings, for the failure message
  * @param navigate follows a `navigate` action's path
+ * @param onFailed is told when an action fails, so that controls stop holding the value they sent
  */
 internal class DashboardActions(
     private val repository: ServerActionsRepository,
@@ -24,6 +25,7 @@ internal class DashboardActions(
     private val language: String,
     private val localize: suspend () -> Localize,
     private val navigate: (String) -> Unit,
+    private val onFailed: () -> Unit = {},
 ) {
     suspend fun run(action: CardAction) {
         when (action) {
@@ -70,6 +72,7 @@ internal class DashboardActions(
      */
     private suspend fun showActionFailed(call: CardAction.CallService, error: LoadError) {
         if (error == LoadError.NoResponse && call.willDisconnect()) return
+        onFailed()
         val text = translatedMessage(error) ?: run {
             val failed = localize()(
                 "ui.notification_toast.action_failed",

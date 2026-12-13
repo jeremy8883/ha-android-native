@@ -91,7 +91,8 @@ internal fun DashboardScreen(
     ApplyRequest(request, viewModel::onOpenPath, onMoreInfo = { moreInfo = it }, drawerState = drawerState)
     val scope = rememberCoroutineScope()
     val serverUrl by viewModel.serverUrl.collectAsStateWithLifecycle()
-    ProvideCardLocals(serverUrl) {
+    val actionFailures by viewModel.actionFailures.collectAsStateWithLifecycle()
+    ProvideCardLocals(serverUrl, actionFailures) {
         DashboardLayers(
             drawerState = drawerState,
             gesturesEnabled = drawerState.isOpen || content?.showsBack != true,

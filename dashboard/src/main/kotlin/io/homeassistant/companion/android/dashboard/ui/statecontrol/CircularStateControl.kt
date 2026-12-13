@@ -16,7 +16,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -46,17 +45,20 @@ import io.homeassistant.companion.android.dashboard.moreinfo.CircularTarget
 import io.homeassistant.companion.android.dashboard.moreinfo.CircularTargets
 import io.homeassistant.companion.android.dashboard.ui.components.CircularSliderView
 import io.homeassistant.companion.android.dashboard.ui.components.DashboardIcon
+import io.homeassistant.companion.android.dashboard.ui.components.rememberHeldInput
 import io.homeassistant.companion.android.dashboard.ui.theme.Css
 import io.homeassistant.companion.android.dashboard.ui.theme.cssFontPx
 import io.homeassistant.companion.android.dashboard.ui.theme.toColor
 import java.math.BigDecimal
 import java.math.RoundingMode
+import kotlin.math.abs
 import kotlinx.coroutines.delay
 
 /**
  * A round state control (`state-control-circular-slider-style`): the [control]'s slider with its label, number and
- * minus/plus buttons inside. It shows the user's targets until [targets] (the server's) change; a drag or tap sets
- * one at once, button presses after a second without another (upstream's debounce). [onSet] gets the targets and
+ * minus/plus buttons inside. While dragging it ignores [targets] (the server's); after, it shows the targets set
+ * until the server answers (see `HeldInput`). A drag or tap sets one at once, button presses after a second without
+ * another (upstream's debounce). [onSet] gets the targets and
  * which one changed.
  *
  * Upstream: `ha-state-control-climate-temperature`, `ha-state-control-climate-humidity`,
@@ -77,16 +79,21 @@ internal fun CircularStateControl(
     secondary: CircularSecondary? = null,
     fixedWidth: Boolean = false,
 ) {
-    var local by remember(targets) { mutableStateOf(targets) }
+    // UPSTREAM-DIFF: upstream takes the entity's targets even mid-drag; the finger's wins here, then the targets
+    // sent until the server answers
+    var hold by rememberHeldInput(targets) { a, b -> a.sameAs(b, control.slider.step) }
+    val shown = hold.shown(targets) ?: targets
     var selected by remember {
         mutableStateOf<CircularTarget>(if (control.slider.dual) CircularTarget.Low else CircularTarget.Value)
     }
-    var presses by remember { mutableIntStateOf(0) }
+    // The targets the buttons set, sent once they rest for a second
+    var pressed by remember { mutableStateOf<CircularTargets?>(null) }
     val set by rememberUpdatedState(onSet)
-    LaunchedEffect(presses) {
-        if (presses == 0) return@LaunchedEffect
+    LaunchedEffect(pressed) {
+        val next = pressed ?: return@LaunchedEffect
         delay(BUTTON_DEBOUNCE_MS)
-        set(local, selected)
+        set(next, selected)
+        pressed = null
     }
     val slider = control.slider
     // `:host { width: 320px }`, past a narrower parent's edges as in the details; cards shrink it (`max-width`)
@@ -95,19 +102,20 @@ internal fun CircularStateControl(
     ) {
         CircularSliderView(
             slider = slider,
-            targets = local,
+            targets = shown,
             onChanging = { target, value ->
                 selected = target
-                value?.let { local = local.with(target, it) }
+                value?.let { hold = hold.moved((hold.shown(targets) ?: targets).with(target, it)) }
             },
             onChanged = { target, value ->
-                local = local.with(target, value)
+                val next = (hold.shown(targets) ?: targets).with(target, value)
+                hold = hold.cancelled().set(next)
                 selected = target
-                set(local, target)
+                set(next, target)
             },
             modifier = Modifier.fillMaxSize(),
         )
-        CircularInfo(control, local, selected, bottomUnit, secondary, onSelect = {
+        CircularInfo(control, shown, selected, bottomUnit, secondary, onSelect = {
             selected = it
         }, modifier = Modifier.align(Alignment.Center))
         if (control.buttons) {
@@ -117,8 +125,13 @@ internal fun CircularStateControl(
                 CircularTarget.Value -> null
             }?.toColor()
             StepButtons(color, Modifier.align(Alignment.BottomCenter).padding(bottom = BUTTONS_BOTTOM)) { sign ->
-                local = local.stepped(selected, sign * slider.step, slider.min, slider.max)
-                presses++
+                val next = (
+                    hold.shown(
+                        targets,
+                    ) ?: targets
+                    ).stepped(selected, sign * slider.step, slider.min, slider.max)
+                hold = hold.set(next)
+                pressed = next
             }
         }
     }
@@ -172,6 +185,12 @@ private fun SecondaryLine(
         }
     }
 }
+
+/** Whether the server's targets [other] are these, within a [step] for rounding. */
+private fun CircularTargets.sameAs(other: CircularTargets, step: Double): Boolean =
+    listOf(value to other.value, low to other.low, high to other.high).all { (a, b) ->
+        if (a == null || b == null) a == b else abs(a - b) <= step
+    }
 
 /** `_renderTarget`'s normal style: the number with the step's decimals. */
 private fun formatTarget(value: Double, fractionDigits: Int): String =

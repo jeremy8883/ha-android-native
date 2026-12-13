@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -38,6 +36,7 @@ import io.homeassistant.companion.android.dashboard.color.hsv2rgb
 import io.homeassistant.companion.android.dashboard.color.rgbw2rgb
 import io.homeassistant.companion.android.dashboard.color.rgbww2rgb
 import io.homeassistant.companion.android.dashboard.ui.statecontrol.STATE_CONTROL_HEIGHT
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -49,7 +48,8 @@ import kotlin.math.sin
  * Port of `ha-hs-color-picker` (frontend@20260624.6 src/components/ha-hs-color-picker.ts): a wheel of hues,
  * white at the centre, tinted by the light's [channels]. The marker shows the colour at [hue] and [saturation]
  * (hidden while unknown); dragging moves it, reported to [onMoved] (with `null` when it ends), and [onChanged]
- * gets where it settles, the hue in whole degrees and the saturation to two decimals.
+ * gets where it settles, the hue in whole degrees and the saturation to two decimals. While dragging it ignores the
+ * light's colour; after, it holds where it was put until the light answers (see `HeldInput`).
  *
  * Upstream: `ha-hs-color-picker` (src/components/ha-hs-color-picker.ts)
  */
@@ -64,27 +64,28 @@ internal fun HsColorWheel(
     onMoved: (Pair<Double, Double>?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var pressed by remember { mutableStateOf(false) }
-    // Where the user put it, until the server reports a new colour
-    var local by remember(hue, saturation) { mutableStateOf<Pair<Double, Double>?>(null) }
-    val shown = local ?: hue?.let { h -> saturation?.let { h to it } }
+    // Upstream's picker ignores the light's colour while dragging, but jumps back to an earlier colour sent mid-drag
+    // when it lands after release (UPSTREAM-DIFF: those late echoes are ignored here)
+    var hold by rememberHeldInput(hue?.let { h -> saturation?.let { h to it } }, ::sameColor)
+    val pressed = hold.dragging
+    val shown = hold.shown(hue?.let { h -> saturation?.let { h to it } })
     val changed by rememberUpdatedState(onChanged)
     val moved by rememberUpdatedState(onMoved)
     // The gestures outlive this composition: they call the latest callbacks
     val input by rememberUpdatedState(
         WheelCallbacks(
             onMove = {
-                pressed = true
-                local = it
+                hold = hold.moved(it)
                 moved(it)
             },
             onEnd = { settled ->
-                pressed = false
+                val last = hold.dragged
+                hold = if (settled) hold.released() else hold.cancelled()
                 moved(null)
-                if (settled) local?.let { (h, s) -> changed(h, s) }
+                if (settled) last?.let { (h, s) -> changed(h, s) }
             },
             onTap = { (h, s) ->
-                local = h to s
+                hold = hold.set(h to s)
                 changed(h, s)
             },
         ),
@@ -152,6 +153,16 @@ private fun Modifier.wheelInput(enabled: Boolean, callbacks: () -> WheelCallback
     }.pointerInput(Unit) { detectTapGestures { callbacks().onTap(valueAt(it, size)) } }
 }
 
+/**
+ * Whether the light reports [a] for [b]: lights round colours, so within a couple of degrees and percent. Without
+ * saturation, any hue is the same white.
+ */
+private fun sameColor(a: Pair<Double, Double>, b: Pair<Double, Double>): Boolean {
+    val hueApart = abs(a.first - b.first).let { min(it, FULL_TURN - it) }
+    val whiteBoth = a.second <= SATURATION_TOLERANCE && b.second <= SATURATION_TOLERANCE
+    return abs(a.second - b.second) <= SATURATION_TOLERANCE && (whiteBoth || hueApart <= HUE_TOLERANCE)
+}
+
 /** The hue (whole degrees) and saturation (0–1, two decimals) at [offset], port of `_getValueFromCoord`. */
 private fun valueAt(offset: Offset, size: IntSize): Pair<Double, Double> {
     val x = 2 * offset.x / size.width - 1
@@ -204,6 +215,8 @@ private fun wheelColor(hsv: DoubleArray, channels: WheelChannels): Color {
 }
 
 private const val FULL_TURN = 360
+private const val HUE_TOLERANCE = 2.0
+private const val SATURATION_TOLERANCE = 0.02
 private const val HALF_DEGREE = 0.5f
 private const val WEDGE_DEGREES = 2f
 private const val RGB_MAX = 255.0

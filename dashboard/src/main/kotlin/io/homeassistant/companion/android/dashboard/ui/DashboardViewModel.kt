@@ -97,6 +97,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -648,12 +649,18 @@ class DashboardViewModel @VisibleForTesting internal constructor(
     /** One-off effects for the screen: messages, confirmations, links to open. */
     val events: Flow<DashboardEvent> = _events.receiveAsFlow()
 
+    private val _actionFailures = MutableStateFlow(0)
+
+    /** How many actions have failed; controls holding a value they sent show the server's again when it changes. */
+    val actionFailures: StateFlow<Int> = _actionFailures.asStateFlow()
+
     private val actions = DashboardActions(
         repository = serverActions,
         events = _events,
         language = BUNDLED_LANGUAGE,
         localize = { hass.value?.localize ?: bundledLocalize.await() },
         navigate = { path -> if (path.startsWith("/")) onOpenPath(path) else onNavigate(path) },
+        onFailed = { _actionFailures.update { it + 1 } },
     )
 
     /**
