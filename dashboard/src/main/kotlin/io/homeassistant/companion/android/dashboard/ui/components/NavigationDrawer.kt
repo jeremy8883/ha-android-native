@@ -343,7 +343,7 @@ private fun PanelEntries(
  *
  * Upstream: part of `ha-sidebar` (src/components/ha-sidebar.ts)
  */
-// UPSTREAM-DIFF: a banner with this app's logo and name (HADash), where upstream's header is a plain toolbar-high row
+// UPSTREAM-DIFF: a banner with this app's logo and name (HAste), where upstream's header is a plain toolbar-high row
 // saying "Home Assistant".
 @Composable
 private fun SidebarHeader(slim: Boolean) {
@@ -358,7 +358,7 @@ private fun SidebarHeader(slim: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Image(
-            painter = painterResource(R.drawable.hadash_logo),
+            painter = painterResource(R.drawable.haste_logo),
             contentDescription = null,
             modifier = Modifier.height(if (slim) SLIM_LOGO_HEIGHT else LOGO_HEIGHT),
             contentScale = ContentScale.FillHeight,

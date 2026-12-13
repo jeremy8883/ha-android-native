@@ -1,4 +1,4 @@
-# HADash
+# HAste
 
 An Android app that shows your Home Assistant dashboards natively (drawn by the app, not a web page), alongside the
 official Home Assistant companion app. It logs in to your server itself and draws the dashboards with the same rules
@@ -10,8 +10,8 @@ Name the module, so Gradle doesn't also build the companion app and Wear OS app 
 `google-services.json`):
 
 ```
-./gradlew :dashboard-app:installRelease   # HADash
-./gradlew :dashboard-app:installDebug     # HADash Dev, installed alongside it
+./gradlew :dashboard-app:installRelease   # HAste
+./gradlew :dashboard-app:installDebug     # HAste Dev, installed alongside it
 ```
 
 ## When something isn't supported yet

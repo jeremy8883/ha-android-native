@@ -10,7 +10,7 @@ android {
     namespace = "net.jeremycasey.homeassistantnative"
 
     defaultConfig {
-        applicationId = "net.jeremycasey.homeassistantnative"
+        applicationId = "net.jeremycasey.haste"
         targetSdk = libs.versions.androidSdk.target.get().toInt()
         versionCode = 1
         versionName = "0.1"
