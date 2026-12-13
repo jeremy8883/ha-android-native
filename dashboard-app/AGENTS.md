@@ -1,6 +1,6 @@
-# HAste agent guide
+# Haste agent guide
 
-This guide covers the native dashboard modules: `:dashboard-app` (the HAste app), `:dashboard` (UI and data) and
+This guide covers the native dashboard modules: `:dashboard-app` (the Haste app), `:dashboard` (UI and data) and
 `:dashboard-core` (pure logic). The root `AGENTS.md` is upstream's and still applies. This file adds the rules for
 this fork. `dashboard/AGENTS.md` and `dashboard-core/AGENTS.md` link here.
 
@@ -79,5 +79,5 @@ this fork. `dashboard/AGENTS.md` and `dashboard-core/AGENTS.md` link here.
 
 ## Reporting to the user
 
-- Show each visible change as a screenshot of HAste next to the web frontend's, with a plain explanation and little
+- Show each visible change as a screenshot of Haste next to the web frontend's, with a plain explanation and little
   jargon.

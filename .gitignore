@@ -375,5 +375,5 @@ merged_results.sarif
 !.claude/settings.json
 .cursor
 
-# HAste upload key settings (passwords): never commit
+# Haste upload key settings (passwords): never commit
 dashboard-app/keystore.properties

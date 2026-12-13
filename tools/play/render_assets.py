@@ -29,7 +29,7 @@ lx=110; ly=(500-lh)/2-28
 feat=f'''<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">{defs}
 <rect width="1024" height="500" fill="url(#bg)"/>
 <g transform="translate({lx} {ly}) scale({sc}) translate(-162 -313)">{logo}</g>
-<text x="{lx+lw+36}" y="{ly+lh*0.66}" font-family="Noto Sans" font-weight="700" font-size="112" fill="#FFFFFF">HAste</text>
+<text x="{lx+lw+36}" y="{ly+lh*0.66}" font-family="Noto Sans" font-size="112" fill="#FFFFFF"><tspan font-weight="700">Ha</tspan><tspan font-weight="400">ste</tspan></text>
 <text x="512" y="{ly+lh+78}" text-anchor="middle" font-family="Noto Sans" font-weight="500" font-size="38" fill="#FFFFFF" fill-opacity="0.92">Your Home Assistant dashboards, instantly</text>
 </svg>'''
 open(out+'/feature.svg','w').write(feat)

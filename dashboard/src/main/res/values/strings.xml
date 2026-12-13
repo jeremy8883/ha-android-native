@@ -37,5 +37,6 @@
     <string name="native_dashboard_open_elsewhere">Open in the Home Assistant app</string>
     <string name="native_dashboard_elsewhere_heading">In the Home Assistant app</string>
     <!-- The sidebar header: this app's name, where the frontend's says "Home Assistant" -->
-    <string name="native_dashboard_sidebar_title" translatable="false">HAste</string>
+    <!-- The wordmark: "Ha" (Home Assistant) bold, "ste" regular -->
+    <string name="native_dashboard_sidebar_title" translatable="false"><![CDATA[<b>Ha</b>ste]]></string>
 </resources>

@@ -59,7 +59,7 @@ android {
         // Play refuses a debug-signed upload, so such a build can't be published by mistake.
         named("release") {
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug").also {
-                logger.warn("HAste: no keystore.properties, the release build is signed with the debug key")
+                logger.warn("Haste: no keystore.properties, the release build is signed with the debug key")
             }
             // Shrunk and optimized by R8: less code to load and compile makes it start faster
             isMinifyEnabled = true

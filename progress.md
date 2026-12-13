@@ -120,7 +120,7 @@ Update it in the same commit as the work it describes.
 - [x] Action failures like upstream: translated exception messages, 10s message, haptic, toggles flip back after 2s without a state update
 - [x] Offline, controls stay enabled and a failed action says so (decided 2026-10-09, instead of disabling them)
 
-### The dashboard app (`:dashboard-app`, `net.jeremycasey.haste`, named HAste)
+### The dashboard app (`:dashboard-app`, `net.jeremycasey.haste`, named Haste)
 Decided 2026-10-09: the native dashboards are an app of their own, installed alongside the companion app (which keeps notifications, location and setup), also meant for family members who only control devices. It lives in this fork and builds on `:dashboard` and `:common`; the companion app's own module (`:app`) goes back to upstream.
 - [x] Module, own app id, Hilt bindings `:common` needs (`AppModule`), no WebView: HTTP calls opt out of WebView cookies (`@WebViewCookies` in `:common`), so starting the app doesn't load the WebView
 - [x] Native login through Home Assistant's login API (`login/`): server discovery (copy of the companion app's `HomeAssistantSearcher`) or an address, the server's login forms (password, two-factor, trusted networks), then the code exchanged as the companion app does; no mobile device registration
@@ -265,14 +265,14 @@ Not started; the user is deciding. The proposal:
 
 ### Release (Play Store)
 
-- [x] Name: HAste (HA Dash was taken by an iOS app), app id `net.jeremycasey.haste` (2026-12-13)
+- [x] Name: Haste (HA Dash was taken by an iOS app), app id `net.jeremycasey.haste` (2026-12-13)
 - [x] Release signing with an upload key (`dashboard-app/keystore.properties`, gitignored; see `dashboard-app/README.md`)
 - [x] Version mirrors the ported Home Assistant release: `2026.7.4-1`, code `202607041`
 - [x] License and attribution: `NOTICE`, Settings > About (unofficial notice, source code, open-source licenses)
 - [x] Root README: upstream's unchanged, with a fork banner linking to `dashboard-app/README.md`
 - [ ] Sign in as the app's own client, not the companion app's (`LoginFlowApi.CLIENT_ID` is
   `https://home-assistant.io/android`, redirect `homeassistant://auth-callback`): a hosted client page listing a
-  HAste redirect
+  Haste redirect
 - [ ] Play Console: privacy policy URL, Data safety form, content rating, store listing and screenshots (from the test
   server), closed testing (new personal accounts need 12 testers for 14 days)
 - [ ] Home and away addresses (see above), or document the single address in the listing
@@ -288,7 +288,7 @@ Not started; the user is deciding. The proposal:
 | 2026-10-08 | Port behaviour from the frontend release matching the target server (20260624.6), not frontend main | Behaviour must match what the server actually ships |
 | 2026-10-08 | Two new modules: `:dashboard-core` (pure JVM) and `:dashboard` (Android, depends on `:common`) | Pure logic stays fast to test and diff-test; minimal upstream file edits (see docs/architecture.md §2) |
 | 2026-10-08 | The `home` strategy (the `/home` panel) is on the critical path for M1 | With no stored dashboard, `lovelace/config` returns `config_not_found` and the frontend shows `/home`, generated client-side by `strategies/home/*` |
-| 2026-12-13 | The app is named HAste, app id `net.jeremycasey.haste` | "HA Dash" is an iOS app doing the same thing (since Feb 2026); HAste keeps the HA and the speed |
+| 2026-12-13 | The app is named Haste, app id `net.jeremycasey.haste` | "HA Dash" is an iOS app doing the same thing (since Feb 2026); Haste keeps the HA and the speed |
 | 2026-12-13 | The version mirrors the ported Home Assistant release, plus the app's own release: `2026.7.4-1` | Says which Home Assistant the app matches |
 
 ## Golden tests

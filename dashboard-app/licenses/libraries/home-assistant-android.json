@@ -2,7 +2,7 @@
   "uniqueId": "io.homeassistant:companion-android",
   "artifactVersion": "eaa21227",
   "name": "Home Assistant Companion for Android",
-  "description": "HAste is built from the Home Assistant Companion for Android: its server, sign-in and connection code, and its design system. Modified for HAste.",
+  "description": "Haste is built from the Home Assistant Companion for Android: its server, sign-in and connection code, and its design system. Modified for Haste.",
   "website": "https://github.com/home-assistant/android",
   "developers": [{ "name": "The Home Assistant Authors", "organisationUrl": "https://www.home-assistant.io" }],
   "licenses": ["Apache-2.0"]

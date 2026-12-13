@@ -1,5 +1,5 @@
 > [!NOTE]
-> **This is HAste, an unofficial fork** of the Home Assistant Companion for Android. It adds a separate app that
+> **This is Haste, an unofficial fork** of the Home Assistant Companion for Android. It adds a separate app that
 > shows your Home Assistant dashboards natively, ported from Home Assistant's frontend. It isn't made, endorsed or
 > supported by Home Assistant, Nabu Casa or the Open Home Foundation. See **[dashboard-app/README.md](dashboard-app/README.md)**.
 > Everything below is the upstream README, unchanged.

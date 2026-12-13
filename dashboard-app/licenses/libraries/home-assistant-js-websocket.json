@@ -2,7 +2,7 @@
   "uniqueId": "io.homeassistant:home-assistant-js-websocket",
   "artifactVersion": "9.6.0",
   "name": "home-assistant-js-websocket",
-  "description": "Parts of HAste's WebSocket client are ported to Kotlin from home-assistant-js-websocket. Modified for HAste.",
+  "description": "Parts of Haste's WebSocket client are ported to Kotlin from home-assistant-js-websocket. Modified for Haste.",
   "website": "https://github.com/home-assistant/home-assistant-js-websocket",
   "developers": [{ "name": "The Home Assistant Authors", "organisationUrl": "https://www.home-assistant.io" }],
   "licenses": ["Apache-2.0"]

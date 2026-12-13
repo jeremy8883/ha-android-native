@@ -43,6 +43,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
@@ -343,7 +346,7 @@ private fun PanelEntries(
  *
  * Upstream: part of `ha-sidebar` (src/components/ha-sidebar.ts)
  */
-// UPSTREAM-DIFF: a banner with this app's logo and name (HAste), where upstream's header is a plain toolbar-high row
+// UPSTREAM-DIFF: a banner with this app's logo and wordmark (Haste, "Ha" bold), where upstream's header is a plain toolbar-high row
 // saying "Home Assistant".
 @Composable
 private fun SidebarHeader(slim: Boolean) {
@@ -363,11 +366,12 @@ private fun SidebarHeader(slim: Boolean) {
             modifier = Modifier.height(if (slim) SLIM_LOGO_HEIGHT else LOGO_HEIGHT),
             contentScale = ContentScale.FillHeight,
         )
+        // The wordmark: "Ha" bold (from the string's markup), "ste" regular
         Text(
-            stringResource(R.string.native_dashboard_sidebar_title),
+            AnnotatedString.fromHtml(stringResource(R.string.native_dashboard_sidebar_title)),
             style = Css.Text.Body.copy(
                 fontSize = if (slim) Css.FontSize.Xl else Css.FontSize.X2l,
-                fontWeight = Css.FontWeight.Medium,
+                fontWeight = FontWeight.Normal,
                 textAlign = TextAlign.Start,
             ),
             color = Color.White,
