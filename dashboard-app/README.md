@@ -2,7 +2,14 @@
 
 An Android app that shows your Home Assistant dashboards natively (drawn by the app, not a web page), alongside the
 official Home Assistant companion app. It logs in to your server itself and draws the dashboards with the same rules
-as Home Assistant's own frontend (version 20260624.6).
+as Home Assistant's own frontend (version 20260624.6), ported to Kotlin component by component.
+
+> [!IMPORTANT]
+> HAste is **unofficial**. It isn't made, endorsed or supported by Home Assistant, Nabu Casa or the Open Home
+> Foundation. Please don't report its problems to the Home Assistant projects; open an issue here instead.
+
+It lives in a fork of the [Home Assistant Companion for Android](https://github.com/home-assistant/android), and
+reuses its server, sign-in and connection code. The rest of the repository is upstream's, kept close to it.
 
 ## Installing
 
@@ -13,6 +20,35 @@ Name the module, so Gradle doesn't also build the companion app and Wear OS app 
 ./gradlew :dashboard-app:installRelease   # HAste
 ./gradlew :dashboard-app:installDebug     # HAste Dev, installed alongside it
 ```
+
+## Versions
+
+The version mirrors the Home Assistant release whose frontend the app ports: **2026.7.4-1** is the first release of
+the port of Home Assistant 2026.7.4. The number after the dash counts the app's own releases on that port, and goes
+back to 1 when the port moves to a newer Home Assistant. Both are set at the top of `dashboard-app/build.gradle.kts`.
+Play's version code is derived from them (2026.7.4-1 is 202607041).
+
+## Release signing
+
+The release build is signed with the upload key named in `dashboard-app/keystore.properties`, which is gitignored
+(or the file the `HASTE_KEYSTORE_PROPERTIES` environment variable names):
+
+```
+storeFile=/path/to/haste-upload.jks
+storePassword=…
+keyAlias=upload
+keyPassword=…
+```
+
+Without it the release build is signed with the debug key, with a warning: fine for testing, and Play refuses it.
+
+## License and attribution
+
+Apache License 2.0, like the projects HAste is built from: see [LICENSE.md](../LICENSE.md) and [NOTICE](../NOTICE).
+It ports code from the [Home Assistant frontend](https://github.com/home-assistant/frontend) and
+[home-assistant-js-websocket](https://github.com/home-assistant/home-assistant-js-websocket), and builds on the
+[Home Assistant Companion for Android](https://github.com/home-assistant/android), all by The Home Assistant Authors.
+The app lists them, and every library it uses, under Settings > About > Open-source licenses.
 
 ## When something isn't supported yet
 
