@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -110,16 +111,18 @@ internal fun HomeNetworkScreen(onDone: () -> Unit) {
  */
 @Composable
 private fun HomeNetworkActions(onNext: () -> Unit, onSkip: () -> Unit) {
-    HAAccentButton(
-        text = stringResource(commonR.string.set_home_network_next),
-        onClick = onNext,
+    // Buttons stop at a maximum width: centred, as upstream's screen centres its content
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.fillMaxWidth().padding(horizontal = HADimens.SPACE4),
-    )
-    HAPlainButton(
-        stringResource(commonR.string.skip),
-        onSkip,
-        Modifier.fillMaxWidth().padding(horizontal = HADimens.SPACE4),
-    )
+    ) {
+        HAAccentButton(
+            text = stringResource(commonR.string.set_home_network_next),
+            onClick = onNext,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        HAPlainButton(stringResource(commonR.string.skip), onSkip, Modifier.fillMaxWidth())
+    }
 }
 
 /**
